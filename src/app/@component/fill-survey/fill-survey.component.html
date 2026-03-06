@@ -1,0 +1,88 @@
+<div class="page-wrap">
+  <div class="survey-header">
+    <h2>{{ surveyTitle }}</h2>
+    <p class="date-range">開放時間：{{ startDate }} ~ {{ endDate }}</p>
+    <p class="survey-tip">請先填寫基本資料，再完成以下題目。</p>
+  </div>
+
+  <div class="error-box" *ngIf="validationErrors.length > 0">
+    <div class="error-head">
+      <span>請先修正以下問題</span>
+      <button type="button" class="error-close" (click)="clearErrors()">✕</button>
+    </div>
+
+    <ul>
+      <li *ngFor="let err of validationErrors">{{ err }}</li>
+    </ul>
+  </div>
+
+  <section class="card info-card">
+    <div class="section-title">填寫者資料</div>
+
+    <div class="form-grid">
+      <div class="field">
+        <label for="name">名稱 <span class="req">*</span></label>
+        <input type="text" id="name" name="name" class="input" placeholder="請輸入姓名" [(ngModel)]="userName">
+      </div>
+
+      <div class="field">
+        <label for="phoneNumber">手機</label>
+        <input type="tel" id="phoneNumber" name="phoneNumber" class="input" placeholder="請輸入手機號碼" [(ngModel)]="userPhone">
+      </div>
+
+      <div class="field">
+        <label for="email">信箱</label>
+        <input type="email" id="email" name="email" class="input" placeholder="請輸入信箱" [(ngModel)]="userEmail">
+      </div>
+
+      <div class="field">
+        <label for="age">年齡</label>
+        <input type="number" id="age" name="age" class="input" placeholder="請輸入年齡" [(ngModel)]="userAge">
+      </div>
+    </div>
+  </section>
+
+  <section class="questions-container">
+    <div class="card question-card"
+         *ngFor="let q of questions; let i = index"
+         [class.question-error]="isQuestionInvalid(q)">
+
+      <div class="question-title">
+        {{ i + 1 }}、{{ q.title }}
+        <span *ngIf="q.required" class="req">*</span>
+        <span class="type-tag">{{ q.type }}</span>
+      </div>
+
+      <div class="question-body" *ngIf="q.type === '單選題'">
+        <label class="option-item" *ngFor="let opt of q.options">
+          <input type="radio" [(ngModel)]="q.answer" [value]="opt" [name]="'question_' + i">
+          <span>{{ opt }}</span>
+        </label>
+      </div>
+
+      <div class="question-body" *ngIf="q.type === '多選題'">
+        <label class="option-item" *ngFor="let opt of q.options">
+          <input
+            type="checkbox"
+            [name]="'question_' + i"
+            [checked]="q.answer?.includes(opt)"
+            (change)="onCheckboxChange(q, opt, $event)">
+          <span>{{ opt }}</span>
+        </label>
+      </div>
+
+      <div class="question-body" *ngIf="q.type === '簡答題'">
+        <textarea class="textarea" rows="5" placeholder="請輸入您的回答" [(ngModel)]="q.answer"></textarea>
+      </div>
+
+      <div class="question-hint" *ngIf="isQuestionInvalid(q)">
+        此題為必填，尚未作答
+      </div>
+    </div>
+  </section>
+</div>
+
+<div class="action-bar">
+  <button class="btn-cancel" (click)="onCancel()">取消（清空）</button>
+  <button class="btn-confirm" (click)="onConfirm()">確認（送出）</button>
+</div>
